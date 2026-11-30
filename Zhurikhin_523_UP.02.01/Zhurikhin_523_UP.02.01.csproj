@@ -98,9 +98,21 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="db\bikes28.09.sql" />
+    <Resource Include="images\1.JPG" />
+    <Resource Include="images\10.JPG" />
+    <Resource Include="images\2.JPG" />
+    <Resource Include="images\3.JPG" />
+    <Resource Include="images\4.JPG" />
+    <Resource Include="images\5.JPG" />
+    <Resource Include="images\6.JPG" />
+    <Resource Include="images\7.JPG" />
+    <Resource Include="images\8.JPG" />
+    <Resource Include="images\9.JPG" />
+    <Resource Include="images\icon.ico" />
+    <Resource Include="images\icon.jpg" />
+    <Resource Include="images\icon.png" />
+    <Resource Include="images\picture.png" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="images\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

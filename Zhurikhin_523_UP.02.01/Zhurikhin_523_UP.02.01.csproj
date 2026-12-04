@@ -206,7 +206,9 @@
   <ItemGroup>
     <Page Include="Pages\*.xaml" />
     <Page Include="Windows\*.xaml" />
-    <Compile Include="Pages\*.xaml.cs;Windows\*.xaml.cs"><DependentUpon>%(Filename)</DependentUpon></Compile>
+    <Compile Include="Pages\*.xaml.cs;Windows\*.xaml.cs">
+      <DependentUpon>%(Filename)</DependentUpon>
+    </Compile>
     <None Include="db\PriceDecimal.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

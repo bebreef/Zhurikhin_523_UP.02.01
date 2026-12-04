@@ -84,29 +84,66 @@ namespace Zhurikhin_523_UP._02._01.Windows
                     throw new ArgumentException("Укажите обе даты. Дата выдачи должна быть не раньше даты заказа.");
                 if (!int.TryParse(CodeBox.Text, out code) || code < 0)
                     throw new ArgumentException("Введите числовой код получения.");
-                var db = Core.Context.Database;
-                using (var tx = db.BeginTransaction(IsolationLevel.Serializable))
-                {
-                    int id = orderId ?? db.SqlQuery<int>("SELECT ISNULL(MAX(ID),0)+1 FROM dbo.Orders WITH (UPDLOCK,HOLDLOCK)").Single();
-                    string sql = orderId.HasValue
-                        ? "UPDATE dbo.Orders SET OrderDate=@p1,DeliveryDate=@p2,PVZID=@p3,ClientID=@p4,Code=@p5,StatusID=@p6 WHERE ID=@p0"
-                        : "INSERT dbo.Orders (ID,OrderDate,DeliveryDate,PVZID,ClientID,Code,StatusID) VALUES (@p0,@p1,@p2,@p3,@p4,@p5,@p6)";
-                    if (db.ExecuteSqlCommand(sql, id, OrderDateBox.SelectedDate.Value, DeliveryDateBox.SelectedDate.Value,
-                        PickupBox.SelectedValue, ClientBox.SelectedValue, code, StatusBox.SelectedValue) != 1)
-                        throw new InvalidOperationException("Заказ уже удалён. Вернитесь к списку.");
-                    db.ExecuteSqlCommand("DELETE dbo.OrderItems WHERE OrderID=@p0", id);
-                    int next = db.SqlQuery<int>("SELECT ISNULL(MAX(ID),0)+1 FROM dbo.OrderItems WITH (UPDLOCK,HOLDLOCK)").Single();
-                    foreach (var line in lines)
-                    {
-                        db.ExecuteSqlCommand("INSERT dbo.OrderItems (ID,OrderID,ItemID,Quantity) VALUES (@p0,@p1,@p2,@p3)",
-                            next, id, line.Article, line.Quantity);
-                        next++;
-                    }
-                    tx.Commit();
-                }
+                SaveOrder(code);
                 DialogResult = true;
             }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        /// <summary>Сохраняет заказ вместе с его позициями в одной транзакции.
+        /// При ошибке изменения откатываются, а форму можно заполнить и сохранить повторно.</summary>
+        /// <param name="code">Проверенный код получения заказа.</param>
+        private void SaveOrder(int code)
+        {
+            var db = Core.Context;
+            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var order = orderId.HasValue ? db.Orders.Find(orderId.Value) : new Orders();
+                if (order == null)
+                    throw new InvalidOperationException("Заказ уже удалён. Вернитесь к списку.");
+
+                var oldItems = db.OrderItems.Where(i => i.OrderID == orderId).ToList();
+                var newItems = new System.Collections.Generic.List<OrderItems>();
+                try
+                {
+                    if (!orderId.HasValue)
+                    {
+                        order.ID = (db.Orders.Max(o => (int?)o.ID) ?? 0) + 1;
+                        db.Orders.Add(order);
+                    }
+                    order.OrderDate = OrderDateBox.SelectedDate;
+                    order.DeliveryDate = DeliveryDateBox.SelectedDate;
+                    order.PVZID = (int)PickupBox.SelectedValue;
+                    order.ClientID = (int)ClientBox.SelectedValue;
+                    order.StatusID = (int)StatusBox.SelectedValue;
+                    order.Code = code;
+
+                    int nextId = (db.OrderItems.Max(i => (int?)i.ID) ?? 0) + 1;
+                    db.OrderItems.RemoveRange(oldItems);
+                    foreach (var line in lines)
+                    {
+                        newItems.Add(new OrderItems
+                        {
+                            ID = nextId,
+                            OrderID = order.ID,
+                            ItemID = line.Article,
+                            Quantity = line.Quantity
+                        });
+                        nextId++;
+                    }
+                    db.OrderItems.AddRange(newItems);
+                    db.SaveChanges();
+                    transaction.Commit();
+                }
+                finally
+                {
+                    foreach (var item in oldItems.Concat(newItems))
+                        db.Entry(item).State = EntityState.Detached;
+                    db.Entry(order).State = EntityState.Detached;
+                }
+            }
         }
     }
 }

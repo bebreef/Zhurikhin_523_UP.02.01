@@ -19,7 +19,9 @@ namespace Zhurikhin_523_UP._02._01.Pages
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            while (NavigationService.RemoveBackEntry() != null) { }
+            while (NavigationService?.RemoveBackEntry() != null)
+            {
+            }
             LoginBox.Focus();
         }
 

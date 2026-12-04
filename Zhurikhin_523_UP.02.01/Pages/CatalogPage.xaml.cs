@@ -38,35 +38,47 @@ namespace Zhurikhin_523_UP._02._01.Pages
             ApplyFilters();
         }
 
-        /// <summary>Каждое слово ищется независимо по всем текстовым полям; сортировка применяется последней</summary>
         private void ApplyFilters()
         {
             if (products == null)
                 return;
             IEnumerable<Products> rows = products;
             if (staff)
+                rows = FilterProducts(rows);
+
+            ShowProducts(rows);
+        }
+
+        /// <summary>Применяет поиск, диапазон скидки и выбранную сортировку к одному списку товаров.</summary>
+        /// <param name="rows">Товары, уже загруженные из базы.</param>
+        /// <returns>Товары, которые нужно показать в каталоге.</returns>
+        private IEnumerable<Products> FilterProducts(IEnumerable<Products> rows)
+        {
+            var words = SearchBox.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            rows = rows.Where(p => words.All(word =>
+                new[] { p.ID, p.ProductName, p.ProductCategories.CategoryName, p.Manufacturers.ManufacturerName,
+                    p.Suppliers.SupplierName, p.Description, p.MeasurmentUnit, p.Photo }
+                .Any(value => value != null && value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)));
+            switch (RangeBox.SelectedIndex)
             {
-                var words = SearchBox.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                rows = rows.Where(p => words.All(word =>
-                    new[] { p.ID, p.ProductName, p.ProductCategories.CategoryName, p.Manufacturers.ManufacturerName,
-                        p.Suppliers.SupplierName, p.Description, p.MeasurmentUnit, p.Photo }
-                    .Any(value => value != null && value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)));
-                switch (RangeBox.SelectedIndex)
-                {
-                    case 1: rows = rows.Where(p => p.DiscountPercentage < 12); break;
-                    case 2: rows = rows.Where(p => p.DiscountPercentage >= 12 && p.DiscountPercentage < 19); break;
-                    case 3: rows = rows.Where(p => p.DiscountPercentage >= 19); break;
-                }
-                switch (SortBox.SelectedIndex)
-                {
-                    case 1: rows = rows.OrderBy(p => p.StockQuantity); break;
-                    case 2: rows = rows.OrderByDescending(p => p.StockQuantity); break;
-                    case 3: rows = rows.OrderBy(p => p.Price); break;
-                    case 4: rows = rows.OrderByDescending(p => p.Price); break;
-                    case 5: rows = rows.OrderBy(p => p.DiscountPercentage); break;
-                    case 6: rows = rows.OrderByDescending(p => p.DiscountPercentage); break;
-                }
+                case 1: rows = rows.Where(p => p.DiscountPercentage < 12); break;
+                case 2: rows = rows.Where(p => p.DiscountPercentage >= 12 && p.DiscountPercentage < 19); break;
+                case 3: rows = rows.Where(p => p.DiscountPercentage >= 19); break;
             }
+            switch (SortBox.SelectedIndex)
+            {
+                case 1: rows = rows.OrderBy(p => p.StockQuantity); break;
+                case 2: rows = rows.OrderByDescending(p => p.StockQuantity); break;
+                case 3: rows = rows.OrderBy(p => p.Price); break;
+                case 4: rows = rows.OrderByDescending(p => p.Price); break;
+                case 5: rows = rows.OrderBy(p => p.DiscountPercentage); break;
+                case 6: rows = rows.OrderByDescending(p => p.DiscountPercentage); break;
+            }
+            return rows;
+        }
+
+        private void ShowProducts(IEnumerable<Products> rows)
+        {
             ProductsList.SelectedValuePath = "Product";
             ProductsList.ItemsSource = rows.Select(p => new
             {
@@ -131,7 +143,10 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 if (window.ShowDialog() == true)
                     LoadProducts();
             }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
@@ -159,7 +174,10 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 LoadProducts();
                 ProductEditWindow.RemoveUnusedPhoto(p.Photo);
             }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void Orders_Click(object sender, RoutedEventArgs e)
@@ -167,7 +185,10 @@ namespace Zhurikhin_523_UP._02._01.Pages
             if (!staff)
                 return;
             try { NavigationService.Navigate(new OrdersPage(displayName, admin)); }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

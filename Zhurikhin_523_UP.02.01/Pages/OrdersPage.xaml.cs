@@ -54,7 +54,10 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 if (window.ShowDialog() == true)
                     Reload();
             }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
@@ -71,16 +74,30 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 return;
             try
             {
-                var db = Core.Context.Database;
-                using (var transaction = db.BeginTransaction())
+                var db = Core.Context;
+                var order = db.Orders.Find(id);
+                if (order == null)
+                    throw new InvalidOperationException("Заказ уже удалён.");
+
+                var items = db.OrderItems.Where(item => item.OrderID == id).ToList();
+                db.OrderItems.RemoveRange(items);
+                db.Orders.Remove(order);
+                try
                 {
-                    db.ExecuteSqlCommand("DELETE dbo.OrderItems WHERE OrderID=@p0", id);
-                    db.ExecuteSqlCommand("DELETE dbo.Orders WHERE ID=@p0", id);
-                    transaction.Commit();
+                    db.SaveChanges();
+                }
+                finally
+                {
+                    foreach (var item in items)
+                        db.Entry(item).State = EntityState.Detached;
+                    db.Entry(order).State = EntityState.Detached;
                 }
                 Reload();
             }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }

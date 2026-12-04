@@ -61,7 +61,10 @@ namespace Zhurikhin_523_UP._02._01.Windows
                 ShowPhoto(dialog.FileName);
                 selectedFile = dialog.FileName;
             }
-            catch (Exception ex) { MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private Products ReadForm()
@@ -90,7 +93,9 @@ namespace Zhurikhin_523_UP._02._01.Windows
             };
         }
 
-        /// <summary>Сохраняет отдельную копию фото с ограничением 300 × 200 и сохранением пропорций.</summary>
+        /// <summary>Копирует выбранное фото в папку приложения. Уменьшает большие фото до 300 × 200 пикселей с сохранением пропорций.</summary>
+        /// <param name="source">Путь к файлу, выбранному в диалоге.</param>
+        /// <returns>Имя копии, которое записывается в поле Photo товара.</returns>
         internal static string CopyPhoto(string source)
         {
             string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images");

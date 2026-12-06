@@ -12,26 +12,18 @@ namespace Zhurikhin_523_UP._02._01
     using System;
     using System.Collections.Generic;
     
-    public partial class Orders
+    public partial class Suppliers_
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public Orders()
+        public Suppliers_()
         {
-            this.OrderItems = new HashSet<OrderItems>();
+            this.Products_ = new HashSet<Products_>();
         }
     
-        public int ID { get; set; }
-        public Nullable<System.DateTime> OrderDate { get; set; }
-        public Nullable<System.DateTime> DeliveryDate { get; set; }
-        public int PVZID { get; set; }
-        public int ClientID { get; set; }
-        public int Code { get; set; }
-        public int StatusID { get; set; }
+        public double ID { get; set; }
+        public string SupplierName { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<OrderItems> OrderItems { get; set; }
-        public virtual PVZs PVZs { get; set; }
-        public virtual Status Status { get; set; }
-        public virtual Users Users { get; set; }
+        public virtual ICollection<Products_> Products_ { get; set; }
     }
 }

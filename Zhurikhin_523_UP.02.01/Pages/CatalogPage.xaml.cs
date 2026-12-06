@@ -14,7 +14,7 @@ namespace Zhurikhin_523_UP._02._01.Pages
     /// <summary>Каталог с поиском для сотрудников и редактированием для администратора</summary>
     public partial class CatalogPage : Page
     {
-        private List<Products> products;
+        private List<Products_> products;
         private readonly bool admin;
         private readonly bool staff;
         private readonly string displayName;
@@ -32,9 +32,17 @@ namespace Zhurikhin_523_UP._02._01.Pages
 
         internal void LoadProducts()
         {
-            products = Core.Context.Products.AsNoTracking()
-                .Include(p => p.Manufacturers).Include(p => p.Suppliers).Include(p => p.ProductCategories)
-                .OrderBy(p => p.ID).ToList();
+            if (staff && SupplierBox.ItemsSource == null)
+            {
+                var suppliers = Core.Context.Suppliers_.OrderBy(s => s.SupplierName)
+                    .Select(s => s.SupplierName).ToList();
+                suppliers.Insert(0, "Все поставщики");
+                SupplierBox.ItemsSource = suppliers;
+                SupplierBox.SelectedIndex = 0;
+            }
+            products = Core.Context.Products_.AsNoTracking()
+                .Include(p => p.Manufacturer_).Include(p => p.Suppliers_).Include(p => p.Categories_)
+                .OrderBy(p => p.Article).ToList();
             ApplyFilters();
         }
 
@@ -42,28 +50,29 @@ namespace Zhurikhin_523_UP._02._01.Pages
         {
             if (products == null)
                 return;
-            IEnumerable<Products> rows = products;
+            IEnumerable<Products_> rows = products;
             if (staff)
                 rows = FilterProducts(rows);
 
             ShowProducts(rows);
         }
 
-        /// <summary>Применяет поиск, диапазон скидки и выбранную сортировку к одному списку товаров.</summary>
+        /// <summary>Применяет поиск, фильтр по поставщику и выбранную сортировку к одному списку товаров.</summary>
         /// <param name="rows">Товары, уже загруженные из базы.</param>
         /// <returns>Товары, которые нужно показать в каталоге.</returns>
-        private IEnumerable<Products> FilterProducts(IEnumerable<Products> rows)
+        private IEnumerable<Products_> FilterProducts(IEnumerable<Products_> rows)
         {
-            var words = SearchBox.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            rows = rows.Where(p => words.All(word =>
-                new[] { p.ID, p.ProductName, p.ProductCategories.CategoryName, p.Manufacturers.ManufacturerName,
-                    p.Suppliers.SupplierName, p.Description, p.MeasurmentUnit, p.Photo }
-                .Any(value => value != null && value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)));
-            switch (RangeBox.SelectedIndex)
+            string search = SearchBox.Text.Trim().ToLower();
+            foreach (string word in search.Split(' '))
             {
-                case 1: rows = rows.Where(p => p.DiscountPercentage < 12); break;
-                case 2: rows = rows.Where(p => p.DiscountPercentage >= 12 && p.DiscountPercentage < 19); break;
-                case 3: rows = rows.Where(p => p.DiscountPercentage >= 19); break;
+                if (word != "")
+                    rows = rows.Where(p => SearchText(p).Contains(word));
+            }
+
+            if (SupplierBox.SelectedIndex > 0)
+            {
+                string supplier = (string)SupplierBox.SelectedItem;
+                rows = rows.Where(p => p.Suppliers_?.SupplierName == supplier);
             }
             switch (SortBox.SelectedIndex)
             {
@@ -71,22 +80,30 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 case 2: rows = rows.OrderByDescending(p => p.StockQuantity); break;
                 case 3: rows = rows.OrderBy(p => p.Price); break;
                 case 4: rows = rows.OrderByDescending(p => p.Price); break;
-                case 5: rows = rows.OrderBy(p => p.DiscountPercentage); break;
-                case 6: rows = rows.OrderByDescending(p => p.DiscountPercentage); break;
             }
             return rows;
         }
 
-        private void ShowProducts(IEnumerable<Products> rows)
+        /// <summary>Собирает текстовые поля товара для поиска по нескольким словам.</summary>
+        /// <param name="p">Товар из каталога.</param>
+        /// <returns>Строка в нижнем регистре для поиска без учёта регистра.</returns>
+        private string SearchText(Products_ p)
+        {
+            return string.Join(" ", p.Article, p.ProductName, p.Description, p.MeasurementUnit,
+                p.Categories_?.CategoryName, p.Manufacturer_?.ManufacturerName,
+                p.Suppliers_?.SupplierName, p.Photo).ToLower();
+        }
+
+        private void ShowProducts(IEnumerable<Products_> rows)
         {
             ProductsList.SelectedValuePath = "Product";
             ProductsList.ItemsSource = rows.Select(p => new
             {
-                Product = p, p.ProductName, p.Description, p.MeasurmentUnit, p.Price, p.StockQuantity,
-                p.DiscountPercentage, p.ProductCategories.CategoryName, p.Manufacturers.ManufacturerName,
-                p.Suppliers.SupplierName, LargeDiscount = p.DiscountPercentage > 15,
-                HasDiscount = p.DiscountPercentage > 0,
-                FinalPrice = Math.Round(p.Price * (1m - p.DiscountPercentage / 100m), 2),
+                Product = p, p.ProductName, p.Description, p.MeasurementUnit, p.Price, p.StockQuantity,
+                p.DiscountPercentgae, CategoryName = p.Categories_?.CategoryName, ManufacturerName = p.Manufacturer_?.ManufacturerName,
+                SupplierName = p.Suppliers_?.SupplierName, LargeDiscount = p.DiscountPercentgae > 17,
+                HasDiscount = p.DiscountPercentgae > 0,
+                FinalPrice = Math.Round((p.Price ?? 0) * (1 - (p.DiscountPercentgae ?? 0) / 100.0), 2),
                 ImagePath = LoadImage(p.Photo)
             }).ToList();
         }
@@ -97,16 +114,21 @@ namespace Zhurikhin_523_UP._02._01.Pages
             string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", name);
             if (File.Exists(file))
                 return file;
-            string resource = "pack://application:,,,/images/" + Uri.EscapeDataString(name.ToLowerInvariant());
-            if (name.Length > 0)
+            if (name != "")
             {
-                System.Windows.Resources.StreamResourceInfo image = null;
-                try { image = Application.GetResourceStream(new Uri(resource)); }
-                catch (IOException) {}
-                if (image != null)
+                string path = "pack://application:,,,/images/" + Uri.EscapeDataString(name.ToLower());
+                try
                 {
-                    image.Stream.Dispose();
-                    return resource;
+                    var resource = Application.GetResourceStream(new Uri(path));
+                    if (resource != null)
+                    {
+                        resource.Stream.Close();
+                        return path;
+                    }
+                }
+                catch (IOException)
+                {
+                    // Если ресурса нет, ниже возвращается заглушка.
                 }
             }
             return "pack://application:,,,/images/picture.png";
@@ -130,10 +152,10 @@ namespace Zhurikhin_523_UP._02._01.Pages
         {
             var item = ItemsControl.ContainerFromElement(ProductsList, e.OriginalSource as DependencyObject) as ListViewItem;
             if (item != null)
-                Edit(ProductsList.SelectedValue as Products);
+                Edit(ProductsList.SelectedValue as Products_);
         }
 
-        private void Edit(Products product)
+        private void Edit(Products_ product)
         {
             if (!admin)
                 return;
@@ -153,7 +175,7 @@ namespace Zhurikhin_523_UP._02._01.Pages
         {
             if (!admin)
                 return;
-            var p = ProductsList.SelectedValue as Products;
+            var p = ProductsList.SelectedValue as Products_;
             if (p == null)
             {
                 MessageBox.Show("Выберите товар в каталоге.", "Удаление", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -161,21 +183,21 @@ namespace Zhurikhin_523_UP._02._01.Pages
             }
             try
             {
-                if (Core.Context.OrderItems.Any(i => i.ItemID == p.ID))
+                if (Core.Context.OrderProducts_.Any(i => i.ProductID == p.ID))
                     throw new InvalidOperationException("Товар входит в заказ. Удаление запрещено.");
                 if (MessageBox.Show("Удалить товар «" + p.ProductName + "»?", "Удаление товара", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                     return;
-                var current = Core.Context.Products.Find(p.ID);
+                var current = Core.Context.Products_.Find(p.ID);
                 if (current == null)
                     throw new InvalidOperationException("Товар уже удалён.");
-                Core.Context.Products.Remove(current);
-                try { Core.Context.SaveChanges(); }
-                catch { Core.Context.Entry(current).State = EntityState.Detached; throw; }
+                Core.Context.Products_.Remove(current);
+                Core.Context.SaveChanges();
                 LoadProducts();
                 ProductEditWindow.RemoveUnusedPhoto(p.Photo);
             }
             catch (Exception ex)
             {
+                Core.Reset();
                 MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

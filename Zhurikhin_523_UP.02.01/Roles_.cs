@@ -12,18 +12,18 @@ namespace Zhurikhin_523_UP._02._01
     using System;
     using System.Collections.Generic;
     
-    public partial class UserRoles
+    public partial class Roles_
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public UserRoles()
+        public Roles_()
         {
-            this.Users = new HashSet<Users>();
+            this.Users_ = new HashSet<Users_>();
         }
     
-        public int ID { get; set; }
+        public double ID { get; set; }
         public string RoleName { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Users> Users { get; set; }
+        public virtual ICollection<Users_> Users_ { get; set; }
     }
 }

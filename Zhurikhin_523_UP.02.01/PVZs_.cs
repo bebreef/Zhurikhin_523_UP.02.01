@@ -12,22 +12,19 @@ namespace Zhurikhin_523_UP._02._01
     using System;
     using System.Collections.Generic;
     
-    public partial class Users
+    public partial class PVZs_
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public Users()
+        public PVZs_()
         {
-            this.Orders = new HashSet<Orders>();
+            this.Orders_ = new HashSet<Orders_>();
         }
     
-        public int ID { get; set; }
-        public int UserRoleID { get; set; }
-        public string FullName { get; set; }
-        public string Login { get; set; }
-        public string Password { get; set; }
+        public double ID { get; set; }
+        public Nullable<double> Postcode { get; set; }
+        public string Address { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Orders> Orders { get; set; }
-        public virtual UserRoles UserRoles { get; set; }
+        public virtual ICollection<Orders_> Orders_ { get; set; }
     }
 }

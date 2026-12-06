@@ -17,7 +17,7 @@
             <WrapPanel>
                 <StackPanel Orientation="Horizontal">
                     <Image Source="/images/icon.png" Stretch="Uniform" Width="54" Height="48"/>
-                    <TextBlock Text="Велосипеды" Foreground="White" FontSize="22" VerticalAlignment="Center" Margin="10,0"/>
+                    <TextBlock Text="Игрушки" Foreground="Black" FontSize="22" VerticalAlignment="Center" Margin="10,0"/>
                 </StackPanel>
             </WrapPanel>
         </Border>

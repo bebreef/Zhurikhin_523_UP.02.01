@@ -3,7 +3,6 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.IO;
-using System.Data;
 using System.Data.Entity;
 using System.Windows;
 using System.Windows.Media.Imaging;
@@ -14,31 +13,31 @@ namespace Zhurikhin_523_UP._02._01.Windows
     /// <summary>Форма товара, изменения попадают в БД только при сохранении</summary>
     public partial class ProductEditWindow : Window
     {
-        private readonly Products original;
+        private readonly Products_ original;
         private string selectedFile;
 
-        public ProductEditWindow(Products product)
+        public ProductEditWindow(Products_ product)
         {
             InitializeComponent();
             original = product;
             Title = product == null ? "Добавить товар" : "Редактировать товар";
-            CategoryBox.ItemsSource = Core.Context.ProductCategories.OrderBy(c => c.CategoryName).ToList();
-            ManufacturerBox.ItemsSource = Core.Context.Manufacturers.OrderBy(m => m.ManufacturerName).ToList();
-            SupplierBox.ItemsSource = Core.Context.Suppliers.OrderBy(s => s.SupplierName).ToList();
+            CategoryBox.ItemsSource = Core.Context.Categories_.OrderBy(c => c.CategoryName).ToList();
+            ManufacturerBox.ItemsSource = Core.Context.Manufacturer_.OrderBy(m => m.ManufacturerName).ToList();
+            SupplierBox.ItemsSource = Core.Context.Suppliers_.OrderBy(s => s.SupplierName).ToList();
             IdPanel.Visibility = product == null ? Visibility.Collapsed : Visibility.Visible;
             ShowPhoto(CatalogPage.PhotoPath(product?.Photo));
             if (product == null)
                 return;
-            IdBox.Text = product.ID;
+            IdBox.Text = product.ID.ToString();
             NameBox.Text = product.ProductName;
             DescriptionBox.Text = product.Description;
-            CategoryBox.SelectedValue = product.ProductCategoriesID;
+            CategoryBox.SelectedValue = product.CategoryID;
             SupplierBox.SelectedValue = product.SupplierID;
             ManufacturerBox.SelectedValue = product.ManufacturerID;
-            PriceBox.Text = product.Price.ToString("0.00");
+            PriceBox.Text = (product.Price ?? 0).ToString("0.00");
             StockBox.Text = product.StockQuantity.ToString();
-            DiscountBox.Text = product.DiscountPercentage.ToString();
-            UnitBox.Text = product.MeasurmentUnit;
+            DiscountBox.Text = product.DiscountPercentgae.ToString();
+            UnitBox.Text = product.MeasurementUnit;
         }
 
         private void ShowPhoto(string path)
@@ -67,7 +66,9 @@ namespace Zhurikhin_523_UP._02._01.Windows
             }
         }
 
-        private Products ReadForm()
+        /// <summary>Проверяет поля и заполняет новую или выбранную запись товара.</summary>
+        /// <returns>Товар, который будет сохранён после выбора фотографии.</returns>
+        private Products_ ReadForm()
         {
             decimal price;
             int stock, discount;
@@ -84,13 +85,37 @@ namespace Zhurikhin_523_UP._02._01.Windows
                 throw new ArgumentException("Заполните название, единицу измерения и описание.");
             if (CategoryBox.SelectedValue == null || ManufacturerBox.SelectedValue == null || SupplierBox.SelectedValue == null)
                 throw new ArgumentException("Выберите категорию, производителя и поставщика.");
-            return new Products
+            var db = Core.Context;
+            Products_ product;
+            if (original == null)
             {
-                ID = original?.ID, Photo = original?.Photo, ProductName = NameBox.Text.Trim(),
-                Description = DescriptionBox.Text.Trim(), MeasurmentUnit = UnitBox.Text.Trim(),
-                ProductCategoriesID = (int)CategoryBox.SelectedValue, ManufacturerID = (int)ManufacturerBox.SelectedValue,
-                SupplierID = (int)SupplierBox.SelectedValue, Price = price, StockQuantity = stock, DiscountPercentage = discount
-            };
+                product = new Products_();
+                product.ID = (db.Products_.Max(p => (double?)p.ID) ?? 0) + 1;
+                product.Article = "T" + product.ID.ToString("00000");
+                while (db.Products_.Any(p => p.Article == product.Article))
+                {
+                    product.ID++;
+                    product.Article = "T" + product.ID.ToString("00000");
+                }
+                db.Products_.Add(product);
+            }
+            else
+            {
+                product = db.Products_.Find(original.ID);
+                if (product == null)
+                    throw new Exception("Товар уже удалён.");
+            }
+
+            product.ProductName = NameBox.Text.Trim();
+            product.Description = DescriptionBox.Text.Trim();
+            product.MeasurementUnit = UnitBox.Text.Trim();
+            product.CategoryID = (double)CategoryBox.SelectedValue;
+            product.ManufacturerID = (double)ManufacturerBox.SelectedValue;
+            product.SupplierID = (double)SupplierBox.SelectedValue;
+            product.Price = (double)price;
+            product.StockQuantity = stock;
+            product.DiscountPercentgae = discount;
+            return product;
         }
 
         /// <summary>Копирует выбранное фото в папку приложения. Уменьшает большие фото до 300 × 200 пикселей с сохранением пропорций.</summary>
@@ -123,47 +148,8 @@ namespace Zhurikhin_523_UP._02._01.Windows
             Guid generated;
             if (string.IsNullOrEmpty(photo) || !Guid.TryParseExact(Path.GetFileNameWithoutExtension(photo), "N", out generated))
                 return;
-            if (!Core.Context.Products.Any(p => p.Photo == photo))
+            if (!Core.Context.Products_.Any(p => p.Photo == photo))
                 File.Delete(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", Path.GetFileName(photo)));
-        }
-
-        /// <summary>Назначает номер новому товару и сохраняет заполненные поля через EF</summary>
-        private void SaveProduct(Products product)
-        {
-            var db = Core.Context;
-            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
-            {
-                Products tracked = null;
-                try
-                {
-                    if (original == null)
-                    {
-                        long maximum = 0;
-                        foreach (string id in db.Products.Select(p => p.ID))
-                        {
-                            long number;
-                            if (long.TryParse(id, out number) && number > maximum)
-                                maximum = number;
-                        }
-                        product.ID = checked(maximum + 1).ToString();
-                        tracked = db.Products.Add(product);
-                    }
-                    else
-                    {
-                        tracked = db.Products.Find(original.ID);
-                        if (tracked == null)
-                            throw new InvalidOperationException("Товар уже удалён.");
-                        db.Entry(tracked).CurrentValues.SetValues(product);
-                    }
-                    db.SaveChanges();
-                    transaction.Commit();
-                }
-                finally
-                {
-                    if (tracked != null)
-                        db.Entry(tracked).State = EntityState.Detached;
-                }
-            }
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
@@ -177,7 +163,7 @@ namespace Zhurikhin_523_UP._02._01.Windows
                     pendingPhoto = CopyPhoto(selectedFile);
                     product.Photo = pendingPhoto;
                 }
-                SaveProduct(product);
+                Core.Context.SaveChanges();
                 pendingPhoto = null;
                 DialogResult = true;
                 if (selectedFile != null)
@@ -186,8 +172,9 @@ namespace Zhurikhin_523_UP._02._01.Windows
             catch (Exception ex)
             {
                 MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                Core.Reset();
                 if (pendingPhoto != null)
-                    System.IO.File.Delete(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", pendingPhoto));
+                    File.Delete(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", pendingPhoto));
             }
         }
     }

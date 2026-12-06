@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.ObjectModel;
-using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Windows;
@@ -13,52 +12,53 @@ namespace Zhurikhin_523_UP._02._01.Windows
     {
         public class Line
         {
+            public double ProductID { get; set; }
             public string Article { get; set; }
             public int Quantity { get; set; }
             public string Caption => Article + " — " + Quantity + " шт.";
         }
 
-        private readonly int? orderId;
+        private readonly double? orderId;
         private readonly ObservableCollection<Line> lines = new ObservableCollection<Line>();
 
-        public OrderEditWindow(int? id)
+        public OrderEditWindow(double? id)
         {
             InitializeComponent();
             orderId = id;
             Title = id.HasValue ? "Редактировать заказ № " + id : "Добавить заказ";
             var context = Core.Context;
             LinesBox.ItemsSource = lines;
-            ProductBox.ItemsSource = context.Products.OrderBy(p => p.ID).Select(p => new { p.ID }).ToList();
-            StatusBox.ItemsSource = context.Status.OrderBy(s => s.StatusName).ToList();
-            PickupBox.ItemsSource = context.PVZs.OrderBy(p => p.Address).ToList();
-            ClientBox.ItemsSource = context.Users.Where(u => u.UserRoles.RoleName == "Авторизованный клиент"
-                || context.Orders.Any(o => o.ID == id && o.ClientID == u.ID))
+            ProductBox.ItemsSource = context.Products_.AsNoTracking().OrderBy(p => p.Article).ToList();
+            StatusBox.ItemsSource = context.Statuses_.OrderBy(s => s.StatusName).ToList();
+            PickupBox.ItemsSource = context.PVZs_.OrderBy(p => p.Address).ToList();
+            ClientBox.ItemsSource = context.Users_.Where(u => u.Roles_.RoleName == "Авторизованный клиент"
+                || context.Orders_.Any(o => o.ID == id && o.UserID == u.ID))
                 .OrderBy(u => u.FullName).Select(u => new { u.ID, u.FullName }).ToList();
             OrderDateBox.SelectedDate = DateTime.Today;
             if (!id.HasValue)
                 return;
-            var order = context.Orders.AsNoTracking().Single(o => o.ID == id);
+            var order = context.Orders_.AsNoTracking().Single(o => o.ID == id);
             StatusBox.SelectedValue = order.StatusID;
             PickupBox.SelectedValue = order.PVZID;
-            ClientBox.SelectedValue = order.ClientID;
+            ClientBox.SelectedValue = order.UserID;
             CodeBox.Text = order.Code.ToString();
             OrderDateBox.SelectedDate = order.OrderDate;
             DeliveryDateBox.SelectedDate = order.DeliveryDate;
-            foreach (var item in context.OrderItems.AsNoTracking().Where(i => i.OrderID == id).OrderBy(i => i.ID))
-                lines.Add(new Line { Article = item.ItemID, Quantity = item.Quantity });
+            foreach (var item in context.OrderProducts_.AsNoTracking().Include(i => i.Products_).Where(i => i.OrderID == id).OrderBy(i => i.ID))
+                lines.Add(new Line { ProductID = item.ProductID.Value, Article = item.Products_.Article, Quantity = (int)(item.Quantity ?? 0) });
         }
 
         private void AddLine_Click(object sender, RoutedEventArgs e)
         {
             int quantity;
-            string article = ProductBox.SelectedValue as string;
-            if (article == null || !int.TryParse(QuantityBox.Text, out quantity) || quantity <= 0)
+            var product = ProductBox.SelectedItem as Products_;
+            if (product == null || !int.TryParse(QuantityBox.Text, out quantity) || quantity <= 0)
             {
                 MessageBox.Show("Выберите артикул и введите положительное целое количество.", "Позиция заказа", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            var existing = lines.FirstOrDefault(l => l.Article == article);
-            var line = new Line { Article = article, Quantity = quantity };
+            var existing = lines.FirstOrDefault(l => l.ProductID == product.ID);
+            var line = new Line { Article = product.Article, ProductID = product.ID, Quantity = quantity };
             if (existing == null)
                 lines.Add(line);
             else
@@ -72,7 +72,7 @@ namespace Zhurikhin_523_UP._02._01.Windows
                 lines.Remove(selected);
         }
 
-        /// <summary>Записывает заказ и его позиции одной транзакцией. Отмена формы не изменяет заказ</summary>
+        /// <summary>Записывает заказ и его позиции за одно сохранение. Отмена формы не изменяет заказ</summary>
         private void Save_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -89,61 +89,55 @@ namespace Zhurikhin_523_UP._02._01.Windows
             }
             catch (Exception ex)
             {
+                Core.Reset();
                 MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-        /// <summary>Сохраняет заказ вместе с его позициями в одной транзакции.
-        /// При ошибке изменения откатываются, а форму можно заполнить и сохранить повторно.</summary>
-        /// <param name="code">Проверенный код получения заказа.</param>
+        /// <summary>
+        /// Для нового заказа создаёт запись, для существующего заменяет состав.
+        /// Заказ и все его позиции сохраняются вместе.
+        /// </summary>
+        /// <param name="code">Код получения из формы заказа.</param>
         private void SaveOrder(int code)
         {
             var db = Core.Context;
-            using (var transaction = db.Database.BeginTransaction(IsolationLevel.Serializable))
+            Orders_ order;
+
+            if (orderId == null)
             {
-                var order = orderId.HasValue ? db.Orders.Find(orderId.Value) : new Orders();
-                if (order == null)
-                    throw new InvalidOperationException("Заказ уже удалён. Вернитесь к списку.");
-
-                var oldItems = db.OrderItems.Where(i => i.OrderID == orderId).ToList();
-                var newItems = new System.Collections.Generic.List<OrderItems>();
-                try
-                {
-                    if (!orderId.HasValue)
-                    {
-                        order.ID = (db.Orders.Max(o => (int?)o.ID) ?? 0) + 1;
-                        db.Orders.Add(order);
-                    }
-                    order.OrderDate = OrderDateBox.SelectedDate;
-                    order.DeliveryDate = DeliveryDateBox.SelectedDate;
-                    order.PVZID = (int)PickupBox.SelectedValue;
-                    order.ClientID = (int)ClientBox.SelectedValue;
-                    order.StatusID = (int)StatusBox.SelectedValue;
-                    order.Code = code;
-
-                    int nextId = (db.OrderItems.Max(i => (int?)i.ID) ?? 0) + 1;
-                    db.OrderItems.RemoveRange(oldItems);
-                    foreach (var line in lines)
-                    {
-                        newItems.Add(new OrderItems
-                        {
-                            ID = nextId,
-                            OrderID = order.ID,
-                            ItemID = line.Article,
-                            Quantity = line.Quantity
-                        });
-                        nextId++;
-                    }
-                    db.OrderItems.AddRange(newItems);
-                    db.SaveChanges();
-                    transaction.Commit();
-                }
-                finally
-                {
-                    foreach (var item in oldItems.Concat(newItems))
-                        db.Entry(item).State = EntityState.Detached;
-                    db.Entry(order).State = EntityState.Detached;
-                }
+                order = new Orders_();
+                order.ID = (db.Orders_.Max(o => (double?)o.ID) ?? 0) + 1;
+                db.Orders_.Add(order);
             }
+            else
+            {
+                order = db.Orders_.Find(orderId.Value);
+                if (order == null)
+                    throw new Exception("Заказ уже удалён.");
+
+                var oldItems = db.OrderProducts_.Where(i => i.OrderID == orderId).ToList();
+                db.OrderProducts_.RemoveRange(oldItems);
+            }
+
+            order.OrderDate = OrderDateBox.SelectedDate;
+            order.DeliveryDate = DeliveryDateBox.SelectedDate;
+            order.PVZID = (double)PickupBox.SelectedValue;
+            order.UserID = (double)ClientBox.SelectedValue;
+            order.StatusID = (double)StatusBox.SelectedValue;
+            order.Code = code;
+
+            double nextId = (db.OrderProducts_.Max(i => (double?)i.ID) ?? 0) + 1;
+            foreach (var line in lines)
+            {
+                var item = new OrderProducts_();
+                item.ID = nextId;
+                item.OrderID = order.ID;
+                item.ProductID = line.ProductID;
+                item.Quantity = line.Quantity;
+                db.OrderProducts_.Add(item);
+                nextId++;
+            }
+            db.SaveChanges();
         }
     }
 }

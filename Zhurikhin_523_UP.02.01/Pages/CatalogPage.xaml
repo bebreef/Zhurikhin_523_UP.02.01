@@ -21,10 +21,10 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal">
                     <Image Source="/images/icon.png" Stretch="Uniform" Width="54" Height="48"/>
-                    <TextBlock Text="Велосипеды" Foreground="White" FontSize="22" VerticalAlignment="Center" Margin="10,0"/>
+                    <TextBlock Text="Игрушки" Foreground="Black" FontSize="22" VerticalAlignment="Center" Margin="10,0"/>
                 </StackPanel>
                 <WrapPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock x:Name="UserLabel" Foreground="White" VerticalAlignment="Center" Margin="8"/>
+                    <TextBlock x:Name="UserLabel" Foreground="Black" VerticalAlignment="Center" Margin="8"/>
                     <Button x:Name="BackButton" Content="К окну входа" Click="Back_Click"/>
                 </WrapPanel>
             </Grid>
@@ -35,18 +35,14 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <StackPanel Grid.Row="0">
-                <TextBlock Text="Каталог велосипедов" FontSize="24" Margin="0,0,0,12"/>
+                <TextBlock Text="Каталог игрушек" FontSize="24" Margin="0,0,0,12"/>
                 <StackPanel>
                     <WrapPanel x:Name="ToolsPanel" Margin="0,0,0,8">
                         <Label Content="Поиск"/>
                         <TextBox x:Name="SearchBox" Width="140" TextChanged="FiltersChanged"/>
-                        <Label Content="Скидка"/>
-                        <ComboBox x:Name="RangeBox" SelectionChanged="FiltersChanged" SelectedIndex="0">
-                            <ComboBoxItem>Все диапазоны</ComboBoxItem>
-                            <ComboBoxItem>0–11,99%</ComboBoxItem>
-                            <ComboBoxItem>12–18,99%</ComboBoxItem>
-                            <ComboBoxItem>От 19%</ComboBoxItem>
-                        </ComboBox>
+                        <Label Content="Поставщик"/>
+                        <ComboBox x:Name="SupplierBox" MinWidth="145"
+                                  SelectionChanged="FiltersChanged"/>
                         <Label Content="Сортировка"/>
                         <ComboBox x:Name="SortBox" SelectionChanged="FiltersChanged" SelectedIndex="0">
                             <ComboBoxItem>По артикулу</ComboBoxItem>
@@ -54,8 +50,6 @@
                             <ComboBoxItem>Остаток ↓</ComboBoxItem>
                             <ComboBoxItem>Цена ↑</ComboBoxItem>
                             <ComboBoxItem>Цена ↓</ComboBoxItem>
-                            <ComboBoxItem>Скидка ↑</ComboBoxItem>
-                            <ComboBoxItem>Скидка ↓</ComboBoxItem>
                         </ComboBox>
                     </WrapPanel>
                     <WrapPanel Margin="0,0,0,8">
@@ -75,10 +69,10 @@
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding LargeDiscount}" Value="True">
                                             <Setter Property="Background" Value="{StaticResource DiscountBrush}"/>
-                                            <Setter Property="TextElement.Foreground" Value="White"/>
+                                            <Setter Property="TextElement.Foreground" Value="Black"/>
                                         </DataTrigger>
                                         <DataTrigger Binding="{Binding StockQuantity}" Value="0">
-                                            <Setter Property="Background" Value="LightGray"/>
+                                            <Setter Property="Background" Value="LightBlue"/>
                                             <Setter Property="TextElement.Foreground" Value="Black"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -99,7 +93,7 @@
                                     <TextBlock TextWrapping="Wrap" Text="{Binding Description}"/>
                                     <TextBlock Text="{Binding ManufacturerName, StringFormat='Производитель: {0}'}"/>
                                     <TextBlock Text="{Binding SupplierName, StringFormat='Поставщик: {0}'}"/>
-                                    <TextBlock Text="{Binding MeasurmentUnit, StringFormat='Единица измерения: {0}'}"/>
+                                    <TextBlock Text="{Binding MeasurementUnit, StringFormat='Единица измерения: {0}'}"/>
                                     <TextBlock Text="{Binding StockQuantity, StringFormat='На складе: {0}'}"/>
                                     <StackPanel Orientation="Horizontal" Background="White" HorizontalAlignment="Left">
                                         <TextBlock Text="Цена: " Foreground="Black"/>
@@ -122,7 +116,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <TextBlock Text="Действующая скидка" TextWrapping="Wrap" TextAlignment="Center"/>
-                                    <TextBlock FontSize="20" Text="{Binding DiscountPercentage, StringFormat='{}{0}%'}"/>
+                                    <TextBlock FontSize="20" Text="{Binding DiscountPercentgae, StringFormat='{}{0}%'}"/>
                                 </StackPanel>
                             </Grid>
                         </Border>

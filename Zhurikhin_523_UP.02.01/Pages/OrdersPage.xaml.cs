@@ -24,14 +24,20 @@ namespace Zhurikhin_523_UP._02._01.Pages
 
         private void Reload()
         {
-            var rows = Core.Context.Orders.AsNoTracking().OrderBy(o => o.ID)
-                .Select(o => new { o.ID, o.Status.StatusName, o.PVZs.Address, o.OrderDate, o.DeliveryDate }).ToList();
-            var items = Core.Context.OrderItems.AsNoTracking().OrderBy(i => i.ID)
-                .Select(i => new { i.OrderID, i.ItemID }).ToList().ToLookup(i => i.OrderID);
-            OrderList.ItemsSource = rows.Select(o => new
+            var orders = Core.Context.Orders_.AsNoTracking()
+                .Include(o => o.Statuses_).Include(o => o.PVZs_)
+                .Include(o => o.OrderProducts_.Select(i => i.Products_))
+                .OrderBy(o => o.ID).ToList();
+
+            OrderList.ItemsSource = orders.Select(o => new
             {
-                o.ID, o.StatusName, o.Address, o.OrderDate, o.DeliveryDate,
-                Articles = string.Join(", ", items[o.ID].Select(i => i.ItemID))
+                o.ID,
+                o.OrderDate,
+                o.DeliveryDate,
+                StatusName = o.Statuses_?.StatusName,
+                Address = o.PVZs_?.Address,
+                Articles = string.Join(", ", o.OrderProducts_.OrderBy(i => i.ID)
+                    .Select(i => i.Products_?.Article))
             }).ToList();
             OrderList.SelectedValuePath = "ID";
         }
@@ -40,11 +46,11 @@ namespace Zhurikhin_523_UP._02._01.Pages
         private void Add_Click(object sender, RoutedEventArgs e) => Edit(null);
         private void Edit_Click(object sender, MouseButtonEventArgs e)
         {
-            if (ItemsControl.ContainerFromElement(OrderList, e.OriginalSource as DependencyObject) != null && OrderList.SelectedValue is int)
-                Edit((int)OrderList.SelectedValue);
+            if (ItemsControl.ContainerFromElement(OrderList, e.OriginalSource as DependencyObject) != null && OrderList.SelectedValue is double)
+                Edit((double)OrderList.SelectedValue);
         }
 
-        private void Edit(int? id)
+        private void Edit(double? id)
         {
             if (!admin)
                 return;
@@ -56,6 +62,7 @@ namespace Zhurikhin_523_UP._02._01.Pages
             }
             catch (Exception ex)
             {
+                Core.Reset();
                 MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -64,38 +71,30 @@ namespace Zhurikhin_523_UP._02._01.Pages
         {
             if (!admin)
                 return;
-            if (!(OrderList.SelectedValue is int))
+            if (!(OrderList.SelectedValue is double))
             {
                 MessageBox.Show("Выберите заказ в списке.", "Удаление", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            int id = (int)OrderList.SelectedValue;
+            double id = (double)OrderList.SelectedValue;
             if (MessageBox.Show("Удалить заказ № " + id + " вместе с его позициями?", "Удаление заказа", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
             try
             {
                 var db = Core.Context;
-                var order = db.Orders.Find(id);
+                var order = db.Orders_.Find(id);
                 if (order == null)
                     throw new InvalidOperationException("Заказ уже удалён.");
 
-                var items = db.OrderItems.Where(item => item.OrderID == id).ToList();
-                db.OrderItems.RemoveRange(items);
-                db.Orders.Remove(order);
-                try
-                {
-                    db.SaveChanges();
-                }
-                finally
-                {
-                    foreach (var item in items)
-                        db.Entry(item).State = EntityState.Detached;
-                    db.Entry(order).State = EntityState.Detached;
-                }
+                var items = db.OrderProducts_.Where(item => item.OrderID == id).ToList();
+                db.OrderProducts_.RemoveRange(items);
+                db.Orders_.Remove(order);
+                db.SaveChanges();
                 Reload();
             }
             catch (Exception ex)
             {
+                Core.Reset();
                 MessageBox.Show(ex.GetBaseException().Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

@@ -15,10 +15,10 @@ namespace Zhurikhin_523_UP._02._01
     using System.Data.Entity.Core.Objects;
     using System.Linq;
     
-    public partial class Entities : DbContext
+    public partial class Entities1 : DbContext
     {
-        public Entities()
-            : base("name=Entities")
+        public Entities1()
+            : base("name=Entities1")
         {
         }
     
@@ -27,17 +27,17 @@ namespace Zhurikhin_523_UP._02._01
             throw new UnintentionalCodeFirstException();
         }
     
-        public virtual DbSet<Manufacturers> Manufacturers { get; set; }
-        public virtual DbSet<OrderItems> OrderItems { get; set; }
-        public virtual DbSet<Orders> Orders { get; set; }
-        public virtual DbSet<ProductCategories> ProductCategories { get; set; }
-        public virtual DbSet<Products> Products { get; set; }
-        public virtual DbSet<PVZs> PVZs { get; set; }
-        public virtual DbSet<Status> Status { get; set; }
-        public virtual DbSet<Suppliers> Suppliers { get; set; }
+        public virtual DbSet<Categories_> Categories_ { get; set; }
+        public virtual DbSet<Manufacturer_> Manufacturer_ { get; set; }
+        public virtual DbSet<OrderProducts_> OrderProducts_ { get; set; }
+        public virtual DbSet<Orders_> Orders_ { get; set; }
+        public virtual DbSet<Products_> Products_ { get; set; }
+        public virtual DbSet<PVZs_> PVZs_ { get; set; }
+        public virtual DbSet<Roles_> Roles_ { get; set; }
+        public virtual DbSet<Statuses_> Statuses_ { get; set; }
+        public virtual DbSet<Suppliers_> Suppliers_ { get; set; }
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
-        public virtual DbSet<UserRoles> UserRoles { get; set; }
-        public virtual DbSet<Users> Users { get; set; }
+        public virtual DbSet<Users_> Users_ { get; set; }
     
         public virtual int sp_alterdiagram(string diagramname, Nullable<int> owner_id, Nullable<int> version, byte[] definition)
         {

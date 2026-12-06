@@ -12,18 +12,18 @@ namespace Zhurikhin_523_UP._02._01
     using System;
     using System.Collections.Generic;
     
-    public partial class ProductCategories
+    public partial class Statuses_
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
-        public ProductCategories()
+        public Statuses_()
         {
-            this.Products = new HashSet<Products>();
+            this.Orders_ = new HashSet<Orders_>();
         }
     
-        public int ID { get; set; }
-        public string CategoryName { get; set; }
+        public double ID { get; set; }
+        public string StatusName { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
-        public virtual ICollection<Products> Products { get; set; }
+        public virtual ICollection<Orders_> Orders_ { get; set; }
     }
 }

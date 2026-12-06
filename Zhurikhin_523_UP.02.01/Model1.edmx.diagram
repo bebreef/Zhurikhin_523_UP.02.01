@@ -4,27 +4,27 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="d54c78aa86ba44cfb0dd259df414c016" Name="Diagram1">
-        <EntityTypeShape EntityType="Model.Manufacturers" Width="1.5" PointX="0.75" PointY="3.625" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.OrderItems" Width="1.5" PointX="5.25" PointY="3.25" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.Orders" Width="1.5" PointX="3" PointY="11.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.ProductCategories" Width="1.5" PointX="0.75" PointY="6.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.Products" Width="1.5" PointX="3" PointY="2.375" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.PVZs" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.Status" Width="1.5" PointX="0.75" PointY="11.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.Suppliers" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.sysdiagrams" Width="1.5" PointX="2.75" PointY="7.125" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.UserRoles" Width="1.5" PointX="1.5" PointY="17.5" IsExpanded="true" />
-        <EntityTypeShape EntityType="Model.Users" Width="1.5" PointX="0.75" PointY="14.125" IsExpanded="true" />
-        <AssociationConnector Association="Model.FK_Products_Manufacturers" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_OrderItems_Orders" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_OrderItems_Products" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_Orders_PVZs" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_Orders_Status" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_Orders_Users" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_Products_ProductCategories" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_Products_Suppliers" ManuallyRouted="false" />
-        <AssociationConnector Association="Model.FK_Users_UserRoles" ManuallyRouted="false" />
+      <Diagram DiagramId="b9b05a4d8d204c22949de087609d3fd5" Name="Diagram1">
+        <EntityTypeShape EntityType="Model.Categories_" Width="1.5" PointX="0.75" PointY="3.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Manufacturer_" Width="1.5" PointX="0.75" PointY="6.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.OrderProducts_" Width="1.5" PointX="5.25" PointY="3.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Orders_" Width="1.5" PointX="3" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Products_" Width="1.5" PointX="3" PointY="2.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.PVZs_" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Roles_" Width="1.5" PointX="1.5" PointY="17.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Statuses_" Width="1.5" PointX="0.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Suppliers_" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.sysdiagrams" Width="1.5" PointX="5.75" PointY="7" IsExpanded="true" />
+        <EntityTypeShape EntityType="Model.Users_" Width="1.5" PointX="0.75" PointY="14.125" IsExpanded="true" />
+        <AssociationConnector Association="Model.FK_Products__Categories_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_Products__Manufacturer_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_OrderProducts__Orders_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_OrderProducts__Products_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_Orders__PVZs_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_Orders__Statuses_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_Orders__Users_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_Products__Suppliers_" ManuallyRouted="false" />
+        <AssociationConnector Association="Model.FK_Users__Roles_" ManuallyRouted="false" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

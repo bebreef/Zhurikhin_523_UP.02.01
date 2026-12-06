@@ -19,8 +19,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="Заказы" FontSize="22" Foreground="White"/>
-                <TextBlock x:Name="UserLabel" Grid.Column="1" VerticalAlignment="Center" Foreground="White"/>
+                <TextBlock Text="Заказы" FontSize="22" Foreground="Black"/>
+                <TextBlock x:Name="UserLabel" Grid.Column="1" VerticalAlignment="Center" Foreground="Black"/>
             </Grid>
         </Border>
         <WrapPanel Margin="12" Grid.Row="1">

@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Data.Entity;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -25,27 +24,25 @@ namespace Zhurikhin_523_UP._02._01.Pages
             LoginBox.Focus();
         }
 
-        private async void SignIn_Click(object sender, RoutedEventArgs e)
+        private void SignIn_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(LoginBox.Text) || PasswordBox.Password.Length == 0)
             {
                 MessageBox.Show("Введите логин и пароль.", "Вход", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            await OpenCatalog(false);
+            OpenCatalog(false);
         }
 
-        private async void Guest_Click(object sender, RoutedEventArgs e)
+        private void Guest_Click(object sender, RoutedEventArgs e)
         {
-            await OpenCatalog(true);
+            OpenCatalog(true);
         }
 
         /// <summary>Проверяет учётные данные при обычном входе и загружает каталог.</summary>
         /// <param name="guest">При значении true каталог открывается в гостевом режиме.</param>
-        /// <returns>Задача загрузки каталога и перехода к нему.</returns>
-        private async Task OpenCatalog(bool guest)
+        private void OpenCatalog(bool guest)
         {
-            LoginPanel.IsEnabled = false;
             try
             {
                 string displayName = "Гость";
@@ -53,18 +50,17 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 if (!guest)
                 {
                     string login = LoginBox.Text.Trim();
-                    var accounts = await (from user in Core.Context.Users
-                                          join role in Core.Context.UserRoles on user.UserRoleID equals role.ID
-                                          where user.Login == login
-                                          select new { user.FullName, user.Password, role.RoleName }).ToListAsync();
-                    var account = accounts.FirstOrDefault(user => user.Password == PasswordBox.Password);
-                    if (account == null)
+                    string password = PasswordBox.Password;
+                    var account = Core.Context.Users_.Include(u => u.Roles_)
+                        .FirstOrDefault(u => u.Login == login && u.Password == password);
+
+                    if (account == null || account.Password != password || account.Roles_ == null)
                     {
                         MessageBox.Show("Проверьте логин и пароль.", "Ошибка входа", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
-                    roleName = account.RoleName;
-                    displayName = account.FullName + " · " + account.RoleName;
+                    roleName = account.Roles_.RoleName;
+                    displayName = account.FullName + " · " + account.Roles_.RoleName;
                 }
 
                 var catalog = new CatalogPage(displayName, roleName);
@@ -77,11 +73,7 @@ namespace Zhurikhin_523_UP._02._01.Pages
                 MessageBox.Show("Не удалось открыть каталог. " + error.GetBaseException().Message,
                     "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-            finally
-            {
-                LoginPanel.IsEnabled = true;
-            }
+
         }
     }
 }
-

@@ -149,12 +149,17 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <None Include="db\28.09.bak" />
     <None Include="docs\bikesBC.pdf" />
     <None Include="docs\bikesER.pdf" />
     <EntityDeploy Include="Model1.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model1.Designer.cs</LastGenOutput>
     </EntityDeploy>
+    <None Include="docs\BikesUC.pdf" />
+    <None Include="docs\Отладка приложения.pdf" />
+    <None Include="docs\РКБД.pdf" />
+    <None Include="docs\Тестовые сценарии.pdf" />
     <None Include="Model1.edmx.diagram">
       <DependentUpon>Model1.edmx</DependentUpon>
     </None>
@@ -209,7 +214,6 @@
     <Compile Include="Pages\*.xaml.cs;Windows\*.xaml.cs">
       <DependentUpon>%(Filename)</DependentUpon>
     </Compile>
-    <None Include="db\PriceDecimal.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

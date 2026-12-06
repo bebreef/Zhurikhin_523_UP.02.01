@@ -157,6 +157,7 @@
     <None Include="docs\ToysBC.pdf" />
     <None Include="docs\ToysER.pdf" />
     <None Include="docs\ToysUC.pdf" />
+    <None Include="docs\Отладка приложения.pdf" />
     <None Include="docs\РКБД.pdf" />
     <None Include="docs\Тестовые Сценарии.pdf" />
     <None Include="Model1.edmx.diagram">

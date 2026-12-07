@@ -95,7 +95,6 @@
     <Compile Include="Statuses_.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
-
     <Compile Include="sysdiagrams.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
@@ -151,6 +150,7 @@
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model1.Designer.cs</LastGenOutput>
     </EntityDeploy>
+    <None Include="docs\Тестовые сценарии.pdf" />
     <None Include="Model1.edmx.diagram">
       <DependentUpon>Model1.edmx</DependentUpon>
     </None>
@@ -194,7 +194,12 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>
     <Resource Include="images\*.*" />
-    <None Include="docs\*.*" />
+    <None Include="docs\BuildsBC.pdf" />
+    <None Include="docs\BuildsER.pdf" />
+    <None Include="docs\BuildsUC.pdf" />
+    <None Include="docs\Отладка приложения.pdf" />
+    <None Include="docs\РКБД.pdf" />
+    <None Include="docs\Тестовые Сценарии.pdf" />
     <None Include="db\*.*" />
   </ItemGroup>
 </Project>

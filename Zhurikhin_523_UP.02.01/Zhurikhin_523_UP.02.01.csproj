@@ -199,7 +199,6 @@
     <None Include="docs\BuildsUC.pdf" />
     <None Include="docs\Отладка приложения.pdf" />
     <None Include="docs\РКБД.pdf" />
-    <None Include="docs\Тестовые Сценарии.pdf" />
     <None Include="db\*.*" />
   </ItemGroup>
 </Project>

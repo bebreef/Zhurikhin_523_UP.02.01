@@ -32,16 +32,16 @@ namespace Zhurikhin_523_UP._02._01.Pages
 
         internal void LoadProducts()
         {
-            if (staff && SupplierBox.ItemsSource == null)
+            if (staff && ManufacturerBox.ItemsSource == null)
             {
-                var suppliers = Core.Context.Suppliers_.OrderBy(s => s.SupplierName)
-                    .Select(s => s.SupplierName).ToList();
-                suppliers.Insert(0, "Все поставщики");
-                SupplierBox.ItemsSource = suppliers;
-                SupplierBox.SelectedIndex = 0;
+                var manufacturers = Core.Context.Manufacturers_.OrderBy(s => s.ManufacturerName)
+                    .Select(s => s.ManufacturerName).ToList();
+                manufacturers.Insert(0, "Все производители");
+                ManufacturerBox.ItemsSource = manufacturers;
+                ManufacturerBox.SelectedIndex = 0;
             }
             products = Core.Context.Products_.AsNoTracking()
-                .Include(p => p.Manufacturer_).Include(p => p.Suppliers_).Include(p => p.Categories_)
+                .Include(p => p.Manufacturers_).Include(p => p.Supplier).Include(p => p.Categories_)
                 .OrderBy(p => p.Article).ToList();
             ApplyFilters();
         }
@@ -57,7 +57,7 @@ namespace Zhurikhin_523_UP._02._01.Pages
             ShowProducts(rows);
         }
 
-        /// <summary>Применяет поиск, фильтр по поставщику и выбранную сортировку к одному списку товаров.</summary>
+        /// <summary>Применяет поиск, фильтр по производителю и выбранную сортировку к одному списку товаров.</summary>
         /// <param name="rows">Товары, уже загруженные из базы.</param>
         /// <returns>Товары, которые нужно показать в каталоге.</returns>
         private IEnumerable<Products_> FilterProducts(IEnumerable<Products_> rows)
@@ -69,17 +69,31 @@ namespace Zhurikhin_523_UP._02._01.Pages
                     rows = rows.Where(p => SearchText(p).Contains(word));
             }
 
-            if (SupplierBox.SelectedIndex > 0)
+            if (ManufacturerBox.SelectedIndex > 0)
             {
-                string supplier = (string)SupplierBox.SelectedItem;
-                rows = rows.Where(p => p.Suppliers_?.SupplierName == supplier);
+                string manufacturer = (string)ManufacturerBox.SelectedItem;
+                rows = rows.Where(p => p.Manufacturers_?.ManufacturerName == manufacturer);
             }
             switch (SortBox.SelectedIndex)
             {
-                case 1: rows = rows.OrderBy(p => p.StockQuantity); break;
-                case 2: rows = rows.OrderByDescending(p => p.StockQuantity); break;
-                case 3: rows = rows.OrderBy(p => p.Price); break;
-                case 4: rows = rows.OrderByDescending(p => p.Price); break;
+                case 1:
+                    rows = rows.OrderBy(p => p.StockQuantity);
+                    break;
+                case 2:
+                    rows = rows.OrderByDescending(p => p.StockQuantity);
+                    break;
+                case 3:
+                    rows = rows.OrderBy(p => p.Price);
+                    break;
+                case 4:
+                    rows = rows.OrderByDescending(p => p.Price);
+                    break;
+                case 5:
+                    rows = rows.OrderBy(p => p.DiscountPercentage);
+                    break;
+                case 6:
+                    rows = rows.OrderByDescending(p => p.DiscountPercentage);
+                    break;
             }
             return rows;
         }
@@ -90,8 +104,8 @@ namespace Zhurikhin_523_UP._02._01.Pages
         private string SearchText(Products_ p)
         {
             return string.Join(" ", p.Article, p.ProductName, p.Description, p.MeasurementUnit,
-                p.Categories_?.CategoryName, p.Manufacturer_?.ManufacturerName,
-                p.Suppliers_?.SupplierName, p.Photo).ToLower();
+                p.Categories_?.CategoryName, p.Manufacturers_?.ManufacturerName,
+                p.Supplier?.ManufacturerName, p.Photo).ToLower();
         }
 
         private void ShowProducts(IEnumerable<Products_> rows)
@@ -100,10 +114,10 @@ namespace Zhurikhin_523_UP._02._01.Pages
             ProductsList.ItemsSource = rows.Select(p => new
             {
                 Product = p, p.ProductName, p.Description, p.MeasurementUnit, p.Price, p.StockQuantity,
-                p.DiscountPercentgae, CategoryName = p.Categories_?.CategoryName, ManufacturerName = p.Manufacturer_?.ManufacturerName,
-                SupplierName = p.Suppliers_?.SupplierName, LargeDiscount = p.DiscountPercentgae > 17,
-                HasDiscount = p.DiscountPercentgae > 0,
-                FinalPrice = Math.Round((p.Price ?? 0) * (1 - (p.DiscountPercentgae ?? 0) / 100.0), 2),
+                p.DiscountPercentage, CategoryName = p.Categories_?.CategoryName, ManufacturerName = p.Manufacturers_?.ManufacturerName,
+                SupplierName = p.Supplier?.ManufacturerName, LargeDiscount = p.DiscountPercentage > 12,
+                HasDiscount = p.DiscountPercentage > 0,
+                FinalPrice = Math.Round((p.Price ?? 0) * (1 - (p.DiscountPercentage ?? 0) / 100.0), 2),
                 ImagePath = LoadImage(p.Photo)
             }).ToList();
         }

@@ -22,8 +22,8 @@ namespace Zhurikhin_523_UP._02._01.Windows
             original = product;
             Title = product == null ? "Добавить товар" : "Редактировать товар";
             CategoryBox.ItemsSource = Core.Context.Categories_.OrderBy(c => c.CategoryName).ToList();
-            ManufacturerBox.ItemsSource = Core.Context.Manufacturer_.OrderBy(m => m.ManufacturerName).ToList();
-            SupplierBox.ItemsSource = Core.Context.Suppliers_.OrderBy(s => s.SupplierName).ToList();
+            ManufacturerBox.ItemsSource = Core.Context.Manufacturers_.OrderBy(m => m.ManufacturerName).ToList();
+            SupplierBox.ItemsSource = Core.Context.Manufacturers_.OrderBy(s => s.ManufacturerName).ToList();
             IdPanel.Visibility = product == null ? Visibility.Collapsed : Visibility.Visible;
             ShowPhoto(CatalogPage.PhotoPath(product?.Photo));
             if (product == null)
@@ -36,7 +36,7 @@ namespace Zhurikhin_523_UP._02._01.Windows
             ManufacturerBox.SelectedValue = product.ManufacturerID;
             PriceBox.Text = (product.Price ?? 0).ToString("0.00");
             StockBox.Text = product.StockQuantity.ToString();
-            DiscountBox.Text = product.DiscountPercentgae.ToString();
+            DiscountBox.Text = product.DiscountPercentage.ToString();
             UnitBox.Text = product.MeasurementUnit;
         }
 
@@ -91,11 +91,11 @@ namespace Zhurikhin_523_UP._02._01.Windows
             {
                 product = new Products_();
                 product.ID = (db.Products_.Max(p => (double?)p.ID) ?? 0) + 1;
-                product.Article = "T" + product.ID.ToString("00000");
+                product.Article = "M" + product.ID.ToString("00000");
                 while (db.Products_.Any(p => p.Article == product.Article))
                 {
                     product.ID++;
-                    product.Article = "T" + product.ID.ToString("00000");
+                    product.Article = "M" + product.ID.ToString("00000");
                 }
                 db.Products_.Add(product);
             }
@@ -114,7 +114,7 @@ namespace Zhurikhin_523_UP._02._01.Windows
             product.SupplierID = (double)SupplierBox.SelectedValue;
             product.Price = (double)price;
             product.StockQuantity = stock;
-            product.DiscountPercentgae = discount;
+            product.DiscountPercentage = discount;
             return product;
         }
 

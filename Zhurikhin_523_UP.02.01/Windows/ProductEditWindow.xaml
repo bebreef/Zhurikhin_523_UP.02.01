@@ -7,7 +7,7 @@
         MinWidth="460"
         MinHeight="420"
         WindowStartupLocation="CenterOwner"
-        FontFamily="Arial"
+        FontFamily="Calibri"
         Background="White"
         Icon="/images/icon.ico">
     <Window.Resources>
@@ -39,7 +39,7 @@
                 <Label Content="Производитель"/>
                 <ComboBox x:Name="ManufacturerBox" DisplayMemberPath="ManufacturerName" SelectedValuePath="ID"/>
                 <Label Content="Поставщик"/>
-                <ComboBox x:Name="SupplierBox" DisplayMemberPath="SupplierName" SelectedValuePath="ID"/>
+                <ComboBox x:Name="SupplierBox" DisplayMemberPath="ManufacturerName" SelectedValuePath="ID"/>
                 <Label Content="Цена, ₽"/>
                 <TextBox x:Name="PriceBox"/>
                 <Label Content="Единица измерения"/>

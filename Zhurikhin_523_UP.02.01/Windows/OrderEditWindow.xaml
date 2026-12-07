@@ -7,7 +7,7 @@
         MinWidth="460"
         MinHeight="420"
         WindowStartupLocation="CenterOwner"
-        FontFamily="Arial"
+        FontFamily="Calibri"
         Background="White"
         Icon="/images/icon.ico">
     <Window.Resources>

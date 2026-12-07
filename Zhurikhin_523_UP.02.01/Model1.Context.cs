@@ -28,14 +28,13 @@ namespace Zhurikhin_523_UP._02._01
         }
     
         public virtual DbSet<Categories_> Categories_ { get; set; }
-        public virtual DbSet<Manufacturer_> Manufacturer_ { get; set; }
+        public virtual DbSet<Manufacturers_> Manufacturers_ { get; set; }
         public virtual DbSet<OrderProducts_> OrderProducts_ { get; set; }
         public virtual DbSet<Orders_> Orders_ { get; set; }
         public virtual DbSet<Products_> Products_ { get; set; }
         public virtual DbSet<PVZs_> PVZs_ { get; set; }
         public virtual DbSet<Roles_> Roles_ { get; set; }
         public virtual DbSet<Statuses_> Statuses_ { get; set; }
-        public virtual DbSet<Suppliers_> Suppliers_ { get; set; }
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
         public virtual DbSet<Users_> Users_ { get; set; }
     

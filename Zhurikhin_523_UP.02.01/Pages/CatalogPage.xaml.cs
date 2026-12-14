@@ -50,7 +50,9 @@ namespace Zhurikhin_523_UP._02._01.Pages
         {
             if (products == null)
                 return;
-            IEnumerable<Products_> rows = products;
+
+            List<Products_> rows = products;
+
             if (staff)
                 rows = FilterProducts(rows);
 
@@ -60,28 +62,65 @@ namespace Zhurikhin_523_UP._02._01.Pages
         /// <summary>Применяет поиск, фильтр по поставщику и выбранную сортировку к одному списку товаров.</summary>
         /// <param name="rows">Товары, уже загруженные из базы.</param>
         /// <returns>Товары, которые нужно показать в каталоге.</returns>
-        private IEnumerable<Products_> FilterProducts(IEnumerable<Products_> rows)
+        private List<Products_> FilterProducts(List<Products_> rows)
         {
             string search = SearchBox.Text.Trim().ToLower();
+
             foreach (string word in search.Split(' '))
             {
                 if (word != "")
-                    rows = rows.Where(p => SearchText(p).Contains(word));
+                    rows = rows.Where(p => SearchText(p).Contains(word)).ToList();
             }
 
             if (SupplierBox.SelectedIndex > 0)
             {
                 string supplier = (string)SupplierBox.SelectedItem;
-                rows = rows.Where(p => p.Suppliers_?.SupplierName == supplier);
+                rows = rows.Where(p => p.Suppliers_?.SupplierName == supplier).ToList();
             }
+
             switch (SortBox.SelectedIndex)
             {
-                case 1: rows = rows.OrderBy(p => p.StockQuantity); break;
-                case 2: rows = rows.OrderByDescending(p => p.StockQuantity); break;
-                case 3: rows = rows.OrderBy(p => p.Price); break;
-                case 4: rows = rows.OrderByDescending(p => p.Price); break;
+                case 1:
+                    rows = rows.OrderBy(p => p.StockQuantity).ToList();
+                    break;
+
+                case 2:
+                    rows = rows.OrderByDescending(p => p.StockQuantity).ToList();
+                    break;
+
+                case 3:
+                    rows = rows.OrderBy(p => p.Price).ToList();
+                    break;
+
+                case 4:
+                    rows = rows.OrderByDescending(p => p.Price).ToList();
+                    break;
             }
+
             return rows;
+        }
+
+        private void ShowProducts(List<Products_> rows)
+        {
+            ProductsList.SelectedValuePath = "Product";
+
+            ProductsList.ItemsSource = rows.Select(p => new
+            {
+                Product = p,
+                p.ProductName,
+                p.Description,
+                p.MeasurementUnit,
+                p.Price,
+                p.StockQuantity,
+                p.DiscountPercentgae,
+                CategoryName = p.Categories_?.CategoryName,
+                ManufacturerName = p.Manufacturer_?.ManufacturerName,
+                SupplierName = p.Suppliers_?.SupplierName,
+                LargeDiscount = p.DiscountPercentgae > 17,
+                HasDiscount = p.DiscountPercentgae > 0,
+                FinalPrice = Math.Round((p.Price ?? 0) * (1 - (p.DiscountPercentgae ?? 0) / 100.0), 2),
+                ImagePath = LoadImage(p.Photo)
+            }).ToList();
         }
 
         /// <summary>Собирает текстовые поля товара для поиска по нескольким словам.</summary>
@@ -92,20 +131,6 @@ namespace Zhurikhin_523_UP._02._01.Pages
             return string.Join(" ", p.Article, p.ProductName, p.Description, p.MeasurementUnit,
                 p.Categories_?.CategoryName, p.Manufacturer_?.ManufacturerName,
                 p.Suppliers_?.SupplierName, p.Photo).ToLower();
-        }
-
-        private void ShowProducts(IEnumerable<Products_> rows)
-        {
-            ProductsList.SelectedValuePath = "Product";
-            ProductsList.ItemsSource = rows.Select(p => new
-            {
-                Product = p, p.ProductName, p.Description, p.MeasurementUnit, p.Price, p.StockQuantity,
-                p.DiscountPercentgae, CategoryName = p.Categories_?.CategoryName, ManufacturerName = p.Manufacturer_?.ManufacturerName,
-                SupplierName = p.Suppliers_?.SupplierName, LargeDiscount = p.DiscountPercentgae > 17,
-                HasDiscount = p.DiscountPercentgae > 0,
-                FinalPrice = Math.Round((p.Price ?? 0) * (1 - (p.DiscountPercentgae ?? 0) / 100.0), 2),
-                ImagePath = LoadImage(p.Photo)
-            }).ToList();
         }
 
         internal static string PhotoPath(string photo)

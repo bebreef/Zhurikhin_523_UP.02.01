@@ -42,7 +42,9 @@ namespace Zhurikhin_523_UP._02._01.Pages
         {
             if (products == null)
                 return;
-            IEnumerable<Products> rows = products;
+
+            List<Products> rows = products;
+
             if (staff)
                 rows = FilterProducts(rows);
 
@@ -52,42 +54,98 @@ namespace Zhurikhin_523_UP._02._01.Pages
         /// <summary>Применяет поиск, диапазон скидки и выбранную сортировку к одному списку товаров.</summary>
         /// <param name="rows">Товары, уже загруженные из базы.</param>
         /// <returns>Товары, которые нужно показать в каталоге.</returns>
-        private IEnumerable<Products> FilterProducts(IEnumerable<Products> rows)
+        private List<Products> FilterProducts(List<Products> rows)
         {
-            var words = SearchBox.Text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var words = SearchBox.Text.Split(
+                new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+
             rows = rows.Where(p => words.All(word =>
-                new[] { p.ID, p.ProductName, p.ProductCategories.CategoryName, p.Manufacturers.ManufacturerName,
-                    p.Suppliers.SupplierName, p.Description, p.MeasurmentUnit, p.Photo }
-                .Any(value => value != null && value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)));
+                new[]
+                {
+            p.ID,
+            p.ProductName,
+            p.ProductCategories.CategoryName,
+            p.Manufacturers.ManufacturerName,
+            p.Suppliers.SupplierName,
+            p.Description,
+            p.MeasurmentUnit,
+            p.Photo
+                }
+                .Any(value => value != null &&
+                    value.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)))
+                .ToList();
+
             switch (RangeBox.SelectedIndex)
             {
-                case 1: rows = rows.Where(p => p.DiscountPercentage < 12); break;
-                case 2: rows = rows.Where(p => p.DiscountPercentage >= 12 && p.DiscountPercentage < 19); break;
-                case 3: rows = rows.Where(p => p.DiscountPercentage >= 19); break;
+                case 1:
+                    rows = rows.Where(p => p.DiscountPercentage < 12).ToList();
+                    break;
+
+                case 2:
+                    rows = rows.Where(p => p.DiscountPercentage >= 12 &&
+                                           p.DiscountPercentage < 19).ToList();
+                    break;
+
+                case 3:
+                    rows = rows.Where(p => p.DiscountPercentage >= 19).ToList();
+                    break;
             }
+
             switch (SortBox.SelectedIndex)
             {
-                case 1: rows = rows.OrderBy(p => p.StockQuantity); break;
-                case 2: rows = rows.OrderByDescending(p => p.StockQuantity); break;
-                case 3: rows = rows.OrderBy(p => p.Price); break;
-                case 4: rows = rows.OrderByDescending(p => p.Price); break;
-                case 5: rows = rows.OrderBy(p => p.DiscountPercentage); break;
-                case 6: rows = rows.OrderByDescending(p => p.DiscountPercentage); break;
+                case 1:
+                    rows = rows.OrderBy(p => p.StockQuantity).ToList();
+                    break;
+
+                case 2:
+                    rows = rows.OrderByDescending(p => p.StockQuantity).ToList();
+                    break;
+
+                case 3:
+                    rows = rows.OrderBy(p => p.Price).ToList();
+                    break;
+
+                case 4:
+                    rows = rows.OrderByDescending(p => p.Price).ToList();
+                    break;
+
+                case 5:
+                    rows = rows.OrderBy(p => p.DiscountPercentage).ToList();
+                    break;
+
+                case 6:
+                    rows = rows.OrderByDescending(p => p.DiscountPercentage).ToList();
+                    break;
             }
+
             return rows;
         }
 
-        private void ShowProducts(IEnumerable<Products> rows)
+        private void ShowProducts(List<Products> rows)
         {
             ProductsList.SelectedValuePath = "Product";
+
             ProductsList.ItemsSource = rows.Select(p => new
             {
-                Product = p, p.ProductName, p.Description, p.MeasurmentUnit, p.Price, p.StockQuantity,
-                p.DiscountPercentage, p.ProductCategories.CategoryName, p.Manufacturers.ManufacturerName,
-                p.Suppliers.SupplierName, LargeDiscount = p.DiscountPercentage > 15,
+                Product = p,
+                p.ProductName,
+                p.Description,
+                p.MeasurmentUnit,
+                p.Price,
+                p.StockQuantity,
+                p.DiscountPercentage,
+                p.ProductCategories.CategoryName,
+                p.Manufacturers.ManufacturerName,
+                p.Suppliers.SupplierName,
+
+                LargeDiscount = p.DiscountPercentage > 15,
                 HasDiscount = p.DiscountPercentage > 0,
-                FinalPrice = Math.Round(p.Price * (1m - p.DiscountPercentage / 100m), 2),
+
+                FinalPrice = Math.Round(
+                    p.Price * (1m - p.DiscountPercentage / 100m), 2),
+
                 ImagePath = LoadImage(p.Photo)
+
             }).ToList();
         }
 
